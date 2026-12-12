@@ -261,10 +261,13 @@ class ToolStepLabeler(ModelOnlyMiddleware, ToolResultObserver):
                 f"<tool-result>\n{_escape_data(result_excerpt)}\n</tool-result>"
             )
             response = await call_node(self._model, prompt)
-            if not isinstance(response.content, str):
+            response_text = response.text
+            if not isinstance(response_text, str):
+                response_text = response.content
+            if not isinstance(response_text, str):
                 raise TypeError("label model must return text")
             label = _validate_label(
-                response.content,
+                response_text,
                 tool_name=tool_name,
                 arguments=arguments,
                 result=result,
